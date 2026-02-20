@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Medication Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+
+        .chatbox {
+            height: 300px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 10px;
+        }
+
+        .bot-msg {
+            color: #0d6efd;
+            font-weight: 500;
+        }
+
+        .user-msg {
+            color: #212529;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-primary px-3">
+    <span class="navbar-brand">💊 Smart Medication Reminder</span>
+    <a href="/logout" class="btn btn-light btn-sm">Logout</a>
+</nav>
+
+<div class="container mt-4">
+
+    <!-- Add Medicine Card -->
+    <div class="card glass p-4 shadow-lg mb-4">
+        <h4 class="mb-3">➕ Add Medicine</h4>
+        <form method="POST" class="row g-2">
+            <div class="col-md-5">
+                <input class="form-control" name="name" placeholder="Medicine name" required>
+            </div>
+            <div class="col-md-5">
+                <input class="form-control" type="time" name="dose_time" required>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-success w-100">Add</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Medicine List -->
+    <div class="card glass p-4 shadow-lg mb-4">
+        <h4 class="mb-3">📋 Medicine List</h4>
+        <ul class="list-group">
+            {% for med in meds %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <strong>{{ med[1] }}</strong>
+                    <span class="badge bg-primary">{{ med[2] }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Chatbot Card -->
+    <div class="card glass p-4 shadow-lg">
+        <h4 class="mb-3">🤖 Medication Assistant</h4>
+
+        <div id="chatbox" class="chatbox mb-3"></div>
+
+        <div class="input-group">
+            <input id="userInput" class="form-control" placeholder="Ask about your medicine...">
+            <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const chatbox = document.getElementById("chatbox");
+
+    const message = input.value.trim();
+    if (!message) return;
+
+    chatbox.innerHTML += `<div class='user-msg'>You: ${message}</div>`;
+    input.value = "";
+
+    const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+    });
+
+    const data = await res.json();
+
+    chatbox.innerHTML += `<div class='bot-msg'>Bot: ${data.reply}</div>`;
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+</script>
+
+</body>
+</html>
